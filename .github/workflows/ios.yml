@@ -16,7 +16,7 @@ permissions:
 jobs:
   build:
     runs-on: ${{ inputs.runner || 'macos-26-intel' }}
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,10 +41,10 @@ jobs:
           .build/python-env/bin/python -m unittest discover -s tests -v
           xcrun swiftc apple/ClashClient/Shared/ClashAppIdentifiers.swift tests/ProvisionedAppGroupsTests.swift -o .build/test-app-groups
           .build/test-app-groups
-      - name: Build the pinned core and generate the Xcode project
-        run: |
-          .build/python-env/bin/python scripts/bootstrap.py
-          .build/python-env/bin/python scripts/configure.py --bundle-base io.github.hyy807.clash --without-ios-icloud
+      - name: Build the pinned iPhone arm64 core
+        run: .build/python-env/bin/python -u scripts/bootstrap.py --ios-device-only
+      - name: Generate the Xcode project
+        run: .build/python-env/bin/python -u scripts/configure.py --bundle-base io.github.hyy807.clash --without-ios-icloud --skip-macos-cli
       - name: Build for iPhone and package unsigned IPA
         run: |
           set -o pipefail

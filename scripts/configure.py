@@ -14,6 +14,7 @@ def main():
     parser.add_argument('--team')
     parser.add_argument('--app-group', help='Registered App Group shared by all iOS profiles')
     parser.add_argument('--without-ios-icloud', action='store_true')
+    parser.add_argument('--skip-macos-cli', action='store_true')
     args=parser.parse_args()
     path=ROOT/'apple/ClashClient/project.yml'
     project=yaml.safe_load(path.read_text());base=project['settings']['base']
@@ -49,7 +50,8 @@ def main():
         p=ROOT/relative;p.write_text(p.read_text().replace(old,new))
     path.write_text(yaml.safe_dump(project,sort_keys=False,allow_unicode=True))
     subprocess.run(['xcodegen','generate','--spec',str(path)],cwd=ROOT,check=True)
-    from build_cli import build
-    build(new)
+    if not args.skip_macos_cli:
+        from build_cli import build
+        build(new)
 
 if __name__=='__main__':main()

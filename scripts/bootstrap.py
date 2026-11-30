@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the pinned public SDK and materialize the pinned Adapter sources."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ import subprocess
 ROOT=Path(__file__).resolve().parents[1]
 
 def run(*args, cwd=ROOT, env=None):
+    print('+', *args, flush=True)
     subprocess.run(args,cwd=cwd,env=env,check=True)
 
 def checkout(name, pin):
@@ -30,12 +32,15 @@ def inventory(path):
     return {str(p.relative_to(path)):('link:'+os.readlink(p) if p.is_symlink() else hashlib.sha256(p.read_bytes()).hexdigest())
             for p in sorted(path.rglob('*')) if p.is_file() or p.is_symlink()}
 
-def verify_sdk(sdk, revision):
+def verify_sdk(sdk, revision, ios_device_only=False):
     manifest=plistlib.loads((sdk/'Info.plist').read_bytes())
     slices=manifest['AvailableLibraries']
     actual={(x['SupportedPlatform'],x.get('SupportedPlatformVariant','')) for x in slices}
-    if actual!={('ios',''),('ios','simulator'),('tvos',''),('tvos','simulator'),('macos','')}:
-        raise RuntimeError('Expected all five Apple SDK slices')
+    expected={('ios','')} if ios_device_only else {('ios',''),('ios','simulator'),('tvos',''),('tvos','simulator'),('macos','')}
+    if actual != expected or len(slices) != len(expected):
+        raise RuntimeError(f'Unexpected Apple SDK slices: {actual}')
+    if ios_device_only and slices[0]['SupportedArchitectures'] != ['arm64']:
+        raise RuntimeError('Expected an arm64 device SDK')
     for entry in slices:
         resources=sdk/entry['LibraryIdentifier']/'Clash.framework/Versions/A/Resources'
         info_path=resources/'ClashBuildInfo.json'
@@ -44,6 +49,9 @@ def verify_sdk(sdk, revision):
             raise RuntimeError('SDK provenance does not match public source build')
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--ios-device-only', action='store_true')
+    args=parser.parse_args()
     lock=json.loads((ROOT/'Dependencies.lock.json').read_text())
     kernel=checkout('kernel',lock['kernel']);adapter=checkout('adapter',lock['adapter'])
     sdk=kernel/'Clash.xcframework';receipt=kernel.parent/'sdk-inventory.json'
@@ -53,10 +61,13 @@ def main():
         bins=ROOT/'.build/bin';bins.mkdir(parents=True,exist_ok=True)
         env=dict(os.environ,GOBIN=str(bins),PATH=str(bins)+os.pathsep+os.environ['PATH'])
         for tool in ('gomobile','gobind'): run('go','install',lock[tool],env=env)
-        run('make','lib_apple',cwd=kernel,env=env)
-        verify_sdk(sdk,lock['kernel']['revision'])
+        if args.ios_device_only:
+            run('go','run','./cmd/build_libbox','-target','apple','-slices','ios-device',cwd=kernel,env=env)
+        else:
+            run('make','lib_apple',cwd=kernel,env=env)
+        verify_sdk(sdk,lock['kernel']['revision'],args.ios_device_only)
         receipt.write_text(json.dumps(inventory(sdk),sort_keys=True))
-    verify_sdk(sdk,lock['kernel']['revision'])
+    verify_sdk(sdk,lock['kernel']['revision'],args.ios_device_only)
     target=ROOT/'Clash.xcframework'
     if target.exists() or target.is_symlink():
         if not target.is_symlink() or target.resolve()!=sdk.resolve(): raise RuntimeError('Refusing to replace SDK')
