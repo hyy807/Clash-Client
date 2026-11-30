@@ -3852,7 +3852,7 @@ struct ConfigurationCollectionImportAdapter: View {
                         ClashModalActionBar(primaryTitle: "Save", primaryDisabled: missingRequired, isBusy: busy, onPrimary: { save() })
                     }
                 }
-                .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.data]) { result in
+                .clashDocumentImporter(isPresented: $pickingFile, allowedContentTypes: [.data]) { result in
                     do {
                         let url = try result.get(); let access = url.startAccessingSecurityScopedResource()
                         defer { if access { url.stopAccessingSecurityScopedResource() } }

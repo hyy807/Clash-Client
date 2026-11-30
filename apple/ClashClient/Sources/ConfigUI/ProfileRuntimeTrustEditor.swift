@@ -318,7 +318,7 @@ struct CertificateAddSheet: View {
                 ToolbarItem(placement: .confirmationAction) { commitButton }
             }
         }
-        .fileImporter(
+        .clashDocumentImporter(
             isPresented: $showsFileImporter,
             allowedContentTypes: [.x509Certificate, .data, .plainText, .text],
             allowsMultipleSelection: false

@@ -76,21 +76,34 @@ struct ProfileShareInbox {
      
      
     func enqueue(fileAt url: URL) throws {
-        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-        guard size > 0 else { throw ProfileShareInboxError.empty }
+        let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
+        guard values.isRegularFile == true, values.isSymbolicLink != true else {
+            throw CocoaError(.fileReadUnsupportedScheme)
+        }
+        guard let size = values.fileSize, size > 0 else { throw ProfileShareInboxError.empty }
         guard size <= maximumBytes else { throw ProfileShareInboxError.tooLarge(maximumBytes: maximumBytes) }
-        try fileManager.createDirectory(
-            at: inboxURL,
-            withIntermediateDirectories: true,
-            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
-        )
+        let source = try FileHandle(forReadingFrom: url)
+        defer { try? source.close() }
+        let protection: [FileAttributeKey: Any] = [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+        try fileManager.createDirectory(at: inboxURL, withIntermediateDirectories: true, attributes: protection)
         let name = "\(UUID().uuidString.lowercased()).yaml"
-         
-         
         let partial = inboxURL.appendingPathComponent(".\(name).partial")
-        try fileManager.copyItem(at: url, to: partial)
-        try fileManager.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
-                                      ofItemAtPath: partial.path)
+        guard fileManager.createFile(atPath: partial.path, contents: nil, attributes: protection) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        defer { try? fileManager.removeItem(at: partial) }
+        let destination = try FileHandle(forWritingTo: partial)
+        defer { try? destination.close() }
+        var copied = 0
+        while let chunk = try source.read(upToCount: min(1_048_576, maximumBytes - copied + 1)), !chunk.isEmpty {
+            guard chunk.count <= maximumBytes - copied else {
+                throw ProfileShareInboxError.tooLarge(maximumBytes: maximumBytes)
+            }
+            try destination.write(contentsOf: chunk)
+            copied += chunk.count
+        }
+        guard copied > 0 else { throw ProfileShareInboxError.empty }
+        try destination.close()
         try fileManager.moveItem(at: partial, to: inboxURL.appendingPathComponent(name))
     }
 

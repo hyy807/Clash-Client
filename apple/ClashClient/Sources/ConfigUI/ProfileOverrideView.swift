@@ -627,7 +627,7 @@ struct ProfileOverrideView: View {
                 }
                 .clashModalPresentation(.page)
             }
-            .fileImporter(isPresented: $showsScriptFileImporter,
+            .clashDocumentImporter(isPresented: $showsScriptFileImporter,
                           allowedContentTypes: [.javaScript, .plainText, .text],
                           allowsMultipleSelection: false) { outcome in
                  

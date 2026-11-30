@@ -196,7 +196,7 @@ struct ConfigurationLibraryRuleSetsPage: View {
             }
             .environment(\.clashProductModalDismiss, { creating = false })
         }
-        .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.data]) { result in
+        .clashDocumentImporter(isPresented: $pickingFile, allowedContentTypes: [.data]) { result in
             guard case .success(let url) = result else { return }
             Task { await importFile(url) }
         }

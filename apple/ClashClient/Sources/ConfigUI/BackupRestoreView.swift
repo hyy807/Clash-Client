@@ -238,7 +238,7 @@ struct BackupRestoreView: View {
             }
             exportDocument = nil
         }
-        .fileImporter(
+        .clashDocumentImporter(
             isPresented: $showsImporter,
             allowedContentTypes: [.json]
         ) { result in

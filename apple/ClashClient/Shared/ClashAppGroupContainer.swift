@@ -35,6 +35,7 @@ extension ClashAppIdentifiers {
      
      
     static let appGroupContainer: URL? = {
+        guard !appGroup.isEmpty else { return nil }
         let root = FileManager.default
             .containerURL(forSecurityApplicationGroupIdentifier: appGroup)
 #if os(tvOS)

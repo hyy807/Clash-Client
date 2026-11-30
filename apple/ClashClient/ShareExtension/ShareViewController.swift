@@ -8,9 +8,14 @@ private enum ShareImportSymbol: String {
 
 private enum ShareImportError: LocalizedError {
     case missingYAML
+    case signingGroupUnavailable
 
     var errorDescription: String? {
-        "The shared item does not contain a YAML configuration."
+        switch self {
+        case .missingYAML: return "The shared item does not contain a YAML configuration."
+        case .signingGroupUnavailable:
+            return "The signing profile must grant the same App Group to Clash and its Share Extension."
+        }
     }
 }
 
@@ -38,7 +43,7 @@ final class ShareViewController: UIViewController {
     }
 
     private func importConfiguration() async throws {
-        guard let inbox = ProfileShareInbox() else { throw ProfileShareInboxError.unavailable }
+        guard let inbox = ProfileShareInbox() else { throw ShareImportError.signingGroupUnavailable }
         try await enqueueYAMLFile(into: inbox)
         extensionContext?.completeRequest(returningItems: nil)
     }
@@ -50,20 +55,45 @@ final class ShareViewController: UIViewController {
     private func enqueueYAMLFile(into inbox: ProfileShareInbox) async throws {
         let providers = (extensionContext?.inputItems as? [NSExtensionItem] ?? [])
             .flatMap { $0.attachments ?? [] }
-        guard let provider = providers.first(where: {
-            $0.hasItemConformingToTypeIdentifier(UTType.yaml.identifier)
-        }) else { throw ShareImportError.missingYAML }
+        let file = providers.first { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
+        if let yaml = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.yaml.identifier) }) {
+            do {
+                try await enqueueTypedYAML(yaml, into: inbox)
+                return
+            } catch {
+                guard file != nil else { throw error }
+            }
+        }
+        guard let file else { throw ShareImportError.missingYAML }
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            file.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, error in
+                continuation.resume(with: Result {
+                    if let error { throw error }
+                    let url = (item as? URL) ?? (item as? Data).flatMap { URL(dataRepresentation: $0, relativeTo: nil) }
+                    guard let url, url.isFileURL, ["yaml", "yml"].contains(url.pathExtension.lowercased())
+                    else { throw ShareImportError.missingYAML }
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    var coordinationError: NSError?
+                    var result: Result<Void, Error> = .failure(ShareImportError.missingYAML)
+                    NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { readableURL in
+                        result = Result { try inbox.enqueue(fileAt: readableURL) }
+                    }
+                    if let coordinationError { throw coordinationError }
+                    try result.get()
+                })
+            }
+        }
+    }
 
+    private func enqueueTypedYAML(_ provider: NSItemProvider, into inbox: ProfileShareInbox) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             provider.loadFileRepresentation(forTypeIdentifier: UTType.yaml.identifier) { url, error in
-                do {
+                continuation.resume(with: Result {
                     if let error { throw error }
                     guard let url else { throw ShareImportError.missingYAML }
                     try inbox.enqueue(fileAt: url)
-                    continuation.resume()
-                } catch {
-                    continuation.resume(throwing: error)
-                }
+                })
             }
         }
     }

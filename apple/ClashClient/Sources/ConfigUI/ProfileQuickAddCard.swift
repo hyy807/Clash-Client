@@ -630,7 +630,7 @@ private struct ProfileQuickAddPresenters: ViewModifier {
              
              
              
-            .fileImporter(isPresented: $controller.showsImporter,
+            .clashDocumentImporter(isPresented: $controller.showsImporter,
                           allowedContentTypes: controller.importContentTypes,
                           allowsMultipleSelection: false) { result in
                 controller.importFile(result)

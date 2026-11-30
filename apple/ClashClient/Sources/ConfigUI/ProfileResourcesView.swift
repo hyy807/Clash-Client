@@ -734,7 +734,7 @@ struct ProfileProviderDefinitionEditorView: View {
                 )
             }
         }
-        .fileImporter(
+        .clashDocumentImporter(
             isPresented: $showsFileImporter,
             allowedContentTypes: [.data, .text],
             allowsMultipleSelection: false,

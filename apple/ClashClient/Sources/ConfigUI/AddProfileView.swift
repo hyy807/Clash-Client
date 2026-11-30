@@ -253,7 +253,7 @@ struct AddProfileView: View {
              
              
              
-            .fileImporter(isPresented: $showsImporter,
+            .clashDocumentImporter(isPresented: $showsImporter,
                           allowedContentTypes: [.yaml, .plainText, .data],
                           allowsMultipleSelection: false) { result in
                 importFile(result)

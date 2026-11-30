@@ -1416,7 +1416,7 @@ struct ProvidersView: View {
             }
             .clashModalPresentation(.page)
         }
-        .fileImporter(
+        .clashDocumentImporter(
             isPresented: $isImporterPresented,
             allowedContentTypes: [.data],
             allowsMultipleSelection: false

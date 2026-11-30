@@ -597,7 +597,7 @@ struct ProfileEditView: View {
                 }
             }
              
-            .fileImporter(
+            .clashDocumentImporter(
                 isPresented: $showsFileImporter,
                 allowedContentTypes: [.yaml, .plainText, .data],
                 allowsMultipleSelection: false

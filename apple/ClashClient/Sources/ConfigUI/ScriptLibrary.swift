@@ -1482,7 +1482,7 @@ struct ScriptEditorView: View {
                 .background(ClashTheme.canvas.ignoresSafeArea())
                 .modifier(ClashBarFadesWhileTyping(typing: $typing))
                 .modifier(ScriptEditorTitle(label: label))
-                .fileImporter(
+                .clashDocumentImporter(
                     isPresented: $showsFileImporter,
                     allowedContentTypes: [.javaScript, .plainText, .text],
                     allowsMultipleSelection: false

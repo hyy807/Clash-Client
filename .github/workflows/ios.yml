@@ -1,0 +1,54 @@
+name: iOS unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check tools
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+          go version
+          command -v xcodegen || brew install xcodegen
+          python3 -m venv .build/python-env
+          .build/python-env/bin/python -m pip install PyYAML
+      - name: Verify import and signing configuration
+        run: |
+          .build/python-env/bin/python -m unittest discover -s tests -v
+          xcrun swiftc apple/ClashClient/Shared/ClashAppIdentifiers.swift tests/ProvisionedAppGroupsTests.swift -o .build/test-app-groups
+          .build/test-app-groups
+      - name: Build the pinned core and generate the Xcode project
+        run: |
+          .build/python-env/bin/python scripts/bootstrap.py
+          .build/python-env/bin/python scripts/configure.py --bundle-base io.github.hyy807.clash --without-ios-icloud
+      - name: Build for iPhone and package unsigned IPA
+        run: |
+          set -o pipefail
+          xcodebuild -project apple/ClashClient/ClashClient.xcodeproj \
+            -scheme ClashiOS -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/.build/ios" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO build
+          mkdir -p .build/ipa/Payload
+          ditto .build/ios/Build/Products/Release-iphoneos/Clash.app .build/ipa/Payload/Clash.app
+          .build/python-env/bin/python scripts/verify_ios_payload.py .build/ipa/Payload/Clash.app
+          (cd .build/ipa && ditto -c -k Payload ../Clash-iOS-unsigned.ipa)
+          (cd .build && shasum -a 256 Clash-iOS-unsigned.ipa > Clash-iOS-unsigned.ipa.sha256)
+          unzip -tq .build/Clash-iOS-unsigned.ipa
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Clash-iOS-unsigned
+          path: |
+            .build/Clash-iOS-unsigned.ipa
+            .build/Clash-iOS-unsigned.ipa.sha256
+          if-no-files-found: error
