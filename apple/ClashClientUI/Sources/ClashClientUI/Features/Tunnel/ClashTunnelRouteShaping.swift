@@ -360,7 +360,15 @@ public enum ClashTunnelRouteShaping {
 
      
     private static func samePrefix(_ a: [UInt8], _ b: [UInt8], _ length: Int) -> Bool {
-        a.count == b.count && (0..<min(length, a.count * 8)).allSatisfy { (a[$0 / 8] ^ b[$0 / 8]) & UInt8(0x80 >> ($0 % 8)) == 0 }
+        guard a.count == b.count else { return false }
+        let bitCount = min(length, a.count * 8)
+        for bit in 0..<bitCount {
+            let byte = bit / 8
+            let mask = UInt8(0x80) >> (bit % 8)
+            let differences = a[byte] ^ b[byte]
+            if (differences & mask) != 0 { return false }
+        }
+        return true
     }
 
      
