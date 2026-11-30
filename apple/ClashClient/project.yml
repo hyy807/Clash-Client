@@ -1,7 +1,7 @@
 name: ClashClient
 options:
   bundleIdPrefix: org.example.clash
-  createIntermediateGroups: true
+  createIntermediateGroups: false
   deploymentTarget:
     iOS: '15.0'
     macOS: '13.0'
