@@ -1914,6 +1914,7 @@ final class ProfileActivationCoordinator {
          
          
         let givenSource = sourceYAML != nil || handedSource != nil
+        let profileStore = self.profileStore
         let (storedAtStart, identityAtStart) = ProfileStore.withWriteLock {
             () -> (Profile?, ProfileSourceIdentity?) in
             let record = profileStore.load().first(where: { $0.id == given.id })
@@ -2054,7 +2055,6 @@ final class ProfileActivationCoordinator {
          
         let (reusableProviders, reuseSource) = reusableProvidersDirectory(for: profile)
         activationReuseSource = reuseSource
-        let profileStore = self.profileStore
         let publication = try await buildPublishActivate(
             profile: profile,
             merged: prepared,
