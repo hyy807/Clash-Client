@@ -1653,6 +1653,10 @@ final class ModuleRewriteProgram {
          
         let room: ModuleProgramRoom
 
+        init(room: ModuleProgramRoom) {
+            self.room = room
+        }
+
         private enum Found {
             case program(ModuleJQ.Program)
             case source(String)
