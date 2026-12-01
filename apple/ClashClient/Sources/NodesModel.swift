@@ -4068,9 +4068,6 @@ final class NodesModel: ObservableObject {
             )
         }
         testAllSession &+= 1
-        latencyPublishQuietUntil = nil
-        flushLatencyEvents()
-        pendingStartedNames.removeAll()
         latencyRunID &+= 1
         let cancellationRunID = latencyRunID
         func stillOwnsCancellation() -> Bool {
@@ -4306,38 +4303,11 @@ final class NodesModel: ObservableObject {
 
      
      
-    private func publishLatencyControlUnavailable(_ plan: LatencyProbePlan) {
-        let names = LatencyProbeScheduler.orderedNames(for: plan)
-        guard !names.isEmpty else { return }
-        let failed = Dictionary(uniqueKeysWithValues: names.map { ($0, -1) })
-        for name in names {
-            delays[name] = -1
-            failureReasons[name] = "api-unavailable"
-            sessionProbeFailures.insert(name)
-        }
-        latencyCompletedCount = names.count
-        latencyTotalCount = names.count
-        isTestingLatency = false
-        testingNames.removeAll()
-        sendSweepBatch(results: failed, testing: [], completed: names.count,
-                       total: names.count, finished: true)
-    }
-
     private func runLatencyTest(
         plan: LatencyProbePlan,
         endpoint: String? = nil
     ) async {
-        guard let command else { return }
-        if !command.isConnected {
-            command.reconnectAfterRuntimeChange()
-            for _ in 0..<100 where !command.isConnected && !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 200_000_000)
-            }
-        }
-        guard command.isConnected else {
-            publishLatencyControlUnavailable(plan)
-            return
-        }
+        guard let command, command.isConnected else { return }
 
         latencyRunID &+= 1
         let runID = latencyRunID
@@ -4443,14 +4413,14 @@ final class NodesModel: ObservableObject {
          
          
          
-        let latencyPolicy = Self.activeLatencyPolicy
+        var latencyPolicy = Self.activeLatencyPolicy
          
          
          
          
          
          
-
+        latencyPolicy.deferredRetryWindowNanoseconds = .max
          
          
          
@@ -4823,9 +4793,11 @@ final class NodesModel: ObservableObject {
                     fileRunResult(result.name, -1, into: &newDelays)
                     sessionProbeFailures.insert(result.name)
                 case .deferred:
-                    fileRunResult(result.name, -1, into: &newDelays)
-                    sessionProbeFailures.insert(result.name)
-                    failureReasons[result.name] = "admission-deferred"
+                     
+                     
+                     
+                     
+                    break
                 }
                 completed = max(completed, result.completedCount)
                 total = result.totalCount
