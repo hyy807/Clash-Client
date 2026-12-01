@@ -24,6 +24,6 @@ precondition(LocalProfileStorageFailure.message(for: LocalProfileStorageFailure.
 precondition(LocalProfileStorageFailure.message(for: ProfileStore.StoreError.unreadableStore) == "existing store untouched")
 precondition(!LocalProfileStorageFailure.message(for: missing).contains("server"))
 ''')
-    subprocess.run([sys.argv[1], str(code), '-o', str(code.with_suffix(''))], check=True)
+    subprocess.run([*sys.argv[1:], str(code), '-o', str(code.with_suffix(''))], check=True)
     subprocess.run([str(code.with_suffix(''))], check=True)
 print('Local profile storage diagnostics passed')

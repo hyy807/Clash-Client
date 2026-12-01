@@ -41,7 +41,7 @@ jobs:
           .build/python-env/bin/python -m unittest discover -s tests -v
           xcrun swiftc apple/ClashClient/Shared/ClashAppIdentifiers.swift tests/ProvisionedAppGroupsTests.swift -o .build/test-app-groups
           .build/test-app-groups
-          .build/python-env/bin/python tests/check_local_profile_storage.py "$(xcrun --find swiftc)"
+          .build/python-env/bin/python tests/check_local_profile_storage.py xcrun --sdk macosx swiftc
       - name: Build the pinned iPhone arm64 core
         run: .build/python-env/bin/python -u scripts/bootstrap.py --ios-device-only
       - name: Generate the Xcode project
