@@ -130,9 +130,9 @@ enum ClashProvisionedAppGroups {
         guard let provisioned else { return hint.flatMap { canOpen($0) ? $0 : nil } }
         let groups = Set(provisioned.filter(isGroup))
         if let hint, groups.contains(hint), canOpen(hint) { return hint }
-        // A profile can list groups the re-signed executable cannot open.
-        // Do not guess when more than one accessible group remains.
-        let accessible = groups.filter(canOpen)
-        return accessible.count == 1 ? accessible.first : nil
+        // Re-signing profiles often authorize several groups. Choose the first
+        // accessible group in stable order so every target using that profile
+        // resolves the same shared container without an IPA-specific hint.
+        return groups.sorted().first(where: canOpen)
     }
 }

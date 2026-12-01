@@ -22,7 +22,7 @@
 
 ## 用已构建 IPA 重签
 
-不要只替换主 App 的签名。每个 `.appex` 都需要自己的匹配 profile 和 entitlement；签名顺序为嵌入框架、扩展、主 App。未签名 IPA 不预设 App Group。重签时，把同一个已授权的 Group 写入四个目标的实际签名；若描述文件有多个组且运行时无法唯一识别，可在签名前给四个 bundle 的 `Info.plist` 加同一个 `ClashAppGroup` 作为选择提示。提示不授予权限。保留扩展 Bundle ID 后缀 `.extension`、`.share` 和 `.controls`。若改主 Bundle ID，同时更新扩展 Bundle IDs 和主 App 的 `BGTaskSchedulerPermittedIdentifiers`（`<主 Bundle ID>.refresh`）。
+不要只替换主 App 的签名。每个 `.appex` 都需要自己的匹配 profile 和 entitlement；签名顺序为嵌入框架、扩展、主 App。未签名 IPA 不预设 App Group。重签时，把同一个已授权的 Group 写入四个目标的实际签名。运行时会从描述文件读取组名，按稳定顺序选择第一个当前进程可访问的组；主 App 和扩展应使用相同的授权集合。若要为四个 bundle 指定某个组，可在签名前给它们的 `Info.plist` 加同一个 `ClashAppGroup` 作为选择提示。提示不授予权限。保留扩展 Bundle ID 后缀 `.extension`、`.share` 和 `.controls`。若改主 Bundle ID，同时更新扩展 Bundle IDs 和主 App 的 `BGTaskSchedulerPermittedIdentifiers`（`<主 Bundle ID>.refresh`）。
 
 在最终签名中，四个目标都要带同一个 `com.apple.security.application-groups`，主 App 和 Packet Tunnel 扩展都要带 `com.apple.developer.networking.networkextension = [packet-tunnel-provider]`。系统认可 profile 和代码签名实际授予的权限，对 `Info.plist` 的修改不能代替签名。无 App Group 时，Share Extension 和 VPN 不会正常工作。
 
