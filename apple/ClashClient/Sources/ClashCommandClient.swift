@@ -891,8 +891,9 @@ return
     @Published private(set) var isReopeningControlSession = false
 
     func reconnectIfNeeded() {
-        guard wantsConnection else { return }
-         
+        guard wantsConnection || tunnelIsUp else { return }
+        wantsConnection = true
+
         reconnectBackoff.reset()
         isReopeningControlSession = true
         disconnect(preserveIntent: true)

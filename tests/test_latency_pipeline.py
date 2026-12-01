@@ -19,6 +19,15 @@ class LatencyPipelineContract(unittest.TestCase):
             self.fail('urltest boundedCoreCall not found')
         self.assertGreaterEqual(int(call.group(1)), 16)
 
+    def test_latency_button_can_request_control_session_recovery(self):
+        source = (ROOT / 'apple/ClashClientUI/Sources/ClashClientUI/Features/Proxies/ClashProxiesSystemList.swift').read_text()
+        self.assertNotIn('canTest: snapshot.proxies.isConnected', source)
+        command = (APP / 'ClashCommandClient.swift').read_text()
+        self.assertIn('guard wantsConnection || tunnelIsUp else { return }', command)
+        nodes = (APP / 'NodesModel.swift').read_text()
+        self.assertIn('command.reconnectAfterRuntimeChange()', nodes)
+        self.assertIn('publishLatencyControlUnavailable', nodes)
+
     def test_cancellation_flushes_pending_results_before_advancing_run_id(self):
         source = (APP / 'NodesModel.swift').read_text()
         body = source.split('    private func cancelLatencyTests(\n', 1)[1]

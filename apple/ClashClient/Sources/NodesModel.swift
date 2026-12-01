@@ -4306,11 +4306,38 @@ final class NodesModel: ObservableObject {
 
      
      
+    private func publishLatencyControlUnavailable(_ plan: LatencyProbePlan) {
+        let names = LatencyProbeScheduler.orderedNames(for: plan)
+        guard !names.isEmpty else { return }
+        let failed = Dictionary(uniqueKeysWithValues: names.map { ($0, -1) })
+        for name in names {
+            delays[name] = -1
+            failureReasons[name] = "api-unavailable"
+            sessionProbeFailures.insert(name)
+        }
+        latencyCompletedCount = names.count
+        latencyTotalCount = names.count
+        isTestingLatency = false
+        testingNames.removeAll()
+        sendSweepBatch(results: failed, testing: [], completed: names.count,
+                       total: names.count, finished: true)
+    }
+
     private func runLatencyTest(
         plan: LatencyProbePlan,
         endpoint: String? = nil
     ) async {
-        guard let command, command.isConnected else { return }
+        guard let command else { return }
+        if !command.isConnected {
+            command.reconnectAfterRuntimeChange()
+            for _ in 0..<50 where !command.isConnected && !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+            }
+        }
+        guard command.isConnected else {
+            publishLatencyControlUnavailable(plan)
+            return
+        }
 
         latencyRunID &+= 1
         let runID = latencyRunID
