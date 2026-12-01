@@ -12,9 +12,8 @@ def info(bundle):
 def check(app):
     host = info(app)
     base = host['CFBundleIdentifier']
-    group = host['ClashAppGroup']
-    if not group.startswith('group.') or '$(' in group:
-        raise ValueError(f'Unexpanded App Group in {app.name}: {group}')
+    if 'ClashAppGroup' in host:
+        raise ValueError(f'Unsigned IPA must not preselect an App Group: {app.name}')
     expected = {
         'com.apple.networkextension.packet-tunnel': base + '.extension',
         'com.apple.share-services': base + '.share',
@@ -26,7 +25,7 @@ def check(app):
         point = plist['NSExtension']['NSExtensionPointIdentifier']
         if point not in expected or point in seen:
             raise ValueError(f'Unexpected or duplicate extension: {point}')
-        if plist['CFBundleIdentifier'] != expected[point] or plist['ClashAppGroup'] != group:
+        if plist['CFBundleIdentifier'] != expected[point] or 'ClashAppGroup' in plist:
             raise ValueError(f'Bundle ID or App Group mismatch in {extension.name}')
         executable = extension / plist['CFBundleExecutable']
         if not executable.is_file():
@@ -38,7 +37,7 @@ def check(app):
         raise ValueError('File Sharing and in-place access should be off')
     if not (app / host['CFBundleExecutable']).is_file():
         raise ValueError('App executable missing')
-    print(f'{base}: {group}; verified app plus {len(seen)} extensions')
+    print(f'{base}: verified app plus {len(seen)} extensions; App Group left to signing')
 
 
 if __name__ == '__main__':

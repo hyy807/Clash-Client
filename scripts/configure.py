@@ -12,7 +12,9 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--bundle-base')
     parser.add_argument('--team')
-    parser.add_argument('--app-group', help='Registered App Group shared by all iOS profiles')
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--app-group', help='Registered App Group shared by all iOS profiles')
+    group.add_argument('--unsigned-ios', action='store_true', help='Leave iOS App Group selection to the re-signer')
     parser.add_argument('--without-ios-icloud', action='store_true')
     parser.add_argument('--skip-macos-cli', action='store_true')
     args=parser.parse_args()
@@ -30,6 +32,12 @@ def main():
         for target in project['targets'].values():
             if target['platform'] == 'iOS':
                 target['settings']['base']['CLASH_APP_GROUP'] = args.app_group
+    if args.unsigned_ios:
+        for target in project['targets'].values():
+            if target['platform'] != 'iOS':
+                continue
+            target.get('info', {}).get('properties', {}).pop('ClashAppGroup', None)
+            target.get('entitlements', {}).get('properties', {}).pop('com.apple.security.application-groups', None)
     if args.without_ios_icloud:
         ios = project['targets']['ClashiOS']
         info = ios['info']['properties']
