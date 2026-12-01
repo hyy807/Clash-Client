@@ -46,6 +46,29 @@ class IOSImportContract(unittest.TestCase):
                 self.assertNotIn('com.apple.security.application-groups', targets[name]['entitlements']['properties'])
             self.assertIn('packet-tunnel-provider', targets['ClashiOSExtension']['entitlements']['properties']['com.apple.developer.networking.networkextension'])
 
+    def test_document_picker_does_not_depend_on_sheet_dismiss_order(self):
+        source = (APP / 'Sources/ClashDocumentImporter.swift').read_text()
+        self.assertNotIn('onDismiss: deliverSelection', source)
+        self.assertNotIn('@State private var pickedURLs', source)
+        self.assertIn('onCompletion(.success(urls))', source)
+
+    def test_share_file_url_does_not_require_a_yaml_filename(self):
+        source = (APP / 'ShareExtension/ShareViewController.swift').read_text()
+        self.assertNotIn('url.pathExtension.lowercased()', source)
+        self.assertIn('url.isFileURL', source)
+
+    def test_yaml_uti_is_registered_for_external_open_in(self):
+        target = yaml.safe_load((APP / 'project.yml').read_text())['targets']['ClashiOS']
+        declarations = target['info']['properties'].get('UTImportedTypeDeclarations', [])
+        declaration = next((item for item in declarations if item.get('UTTypeIdentifier') == 'public.yaml'), None)
+        self.assertIsNotNone(declaration)
+        if declaration is None:
+            self.fail('public.yaml declaration missing')
+        self.assertIn('public.text', declaration['UTTypeConformsTo'])
+        extensions = declaration['UTTypeTagSpecification']['public.filename-extension']
+        self.assertIn('yaml', extensions)
+        self.assertIn('yml', extensions)
+
     def test_files_open_as_copies_without_exposing_app_documents(self):
         target = yaml.safe_load((APP / 'project.yml').read_text())['targets']['ClashiOS']
         info = target['info']['properties']

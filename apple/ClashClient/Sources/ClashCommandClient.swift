@@ -2577,7 +2577,7 @@ return
              
              
             let payload = try await boundedCoreCall(
-                "urltest", countsTowardWedge: false
+                "urltest", seconds: 20, countsTowardWedge: false
             ) {
                  
                  

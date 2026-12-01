@@ -70,8 +70,7 @@ final class ShareViewController: UIViewController {
                 continuation.resume(with: Result {
                     if let error { throw error }
                     let url = (item as? URL) ?? (item as? Data).flatMap { URL(dataRepresentation: $0, relativeTo: nil) }
-                    guard let url, url.isFileURL, ["yaml", "yml"].contains(url.pathExtension.lowercased())
-                    else { throw ShareImportError.missingYAML }
+                    guard let url, url.isFileURL else { throw ShareImportError.missingYAML }
                     let scoped = url.startAccessingSecurityScopedResource()
                     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                     var coordinationError: NSError?

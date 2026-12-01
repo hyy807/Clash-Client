@@ -44,21 +44,16 @@ private struct ClashDocumentImporter: ViewModifier {
     let contentTypes: [UTType]
     let allowsMultipleSelection: Bool
     let onCompletion: (Result<[URL], Error>) -> Void
-    @State private var pickedURLs: [URL]?
 
     func body(content: Content) -> some View {
-        content.sheet(isPresented: $isPresented, onDismiss: deliverSelection) {
+        content.sheet(isPresented: $isPresented) {
             ClashNativeDocumentPicker(contentTypes: contentTypes, allowsMultipleSelection: allowsMultipleSelection) { urls in
-                pickedURLs = urls
+                if let urls, !urls.isEmpty {
+                    onCompletion(.success(urls))
+                }
                 isPresented = false
             }
         }
-    }
-
-    private func deliverSelection() {
-        guard let urls = pickedURLs else { return }
-        pickedURLs = nil
-        onCompletion(.success(urls))
     }
 }
 

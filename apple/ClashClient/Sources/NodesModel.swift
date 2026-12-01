@@ -4068,6 +4068,9 @@ final class NodesModel: ObservableObject {
             )
         }
         testAllSession &+= 1
+        latencyPublishQuietUntil = nil
+        flushLatencyEvents()
+        pendingStartedNames.removeAll()
         latencyRunID &+= 1
         let cancellationRunID = latencyRunID
         func stillOwnsCancellation() -> Bool {
@@ -4413,14 +4416,14 @@ final class NodesModel: ObservableObject {
          
          
          
-        var latencyPolicy = Self.activeLatencyPolicy
+        let latencyPolicy = Self.activeLatencyPolicy
          
          
          
          
          
          
-        latencyPolicy.deferredRetryWindowNanoseconds = .max
+
          
          
          
@@ -4793,11 +4796,9 @@ final class NodesModel: ObservableObject {
                     fileRunResult(result.name, -1, into: &newDelays)
                     sessionProbeFailures.insert(result.name)
                 case .deferred:
-                     
-                     
-                     
-                     
-                    break
+                    fileRunResult(result.name, -1, into: &newDelays)
+                    sessionProbeFailures.insert(result.name)
+                    failureReasons[result.name] = "admission-deferred"
                 }
                 completed = max(completed, result.completedCount)
                 total = result.totalCount
