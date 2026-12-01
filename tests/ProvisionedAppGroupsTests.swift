@@ -20,6 +20,13 @@ import Foundation
         precondition(ClashProvisionedAppGroups.select(hint: original, provisioned: nil) == original)
         precondition(ClashProvisionedAppGroups.select(hint: "$(CLASH_APP_GROUP)", provisioned: ["group.*"]) == nil)
         precondition(ClashProvisionedAppGroups.read(Data("<?xml incomplete".utf8)) == nil)
+        let other = "group.com.dev.other"
+        let onlyReplacement: (String) -> Bool = { $0 == replacement }
+        precondition(ClashProvisionedAppGroups.select(hint: original, provisioned: [original, replacement], canOpen: onlyReplacement) == replacement)
+        precondition(ClashProvisionedAppGroups.select(hint: original, provisioned: [replacement, other], canOpen: { _ in true }) == nil)
+        precondition(ClashProvisionedAppGroups.select(hint: replacement, provisioned: [replacement, other], canOpen: { _ in true }) == replacement)
+        precondition(ClashProvisionedAppGroups.select(hint: original, provisioned: [replacement], canOpen: { _ in false }) == nil)
+        precondition(ClashProvisionedAppGroups.select(hint: replacement, provisioned: [], canOpen: onlyReplacement) == nil)
         print("App Group provisioning tests passed")
     }
 }

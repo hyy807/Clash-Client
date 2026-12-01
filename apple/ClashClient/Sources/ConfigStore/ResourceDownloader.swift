@@ -611,8 +611,8 @@ enum ConfigurationFailureClassifier {
         case .geodata:
             return make(.geodataMaterialization, context, preservesLastKnownGood)
         case .localImport:
-            return make(.invalidResponse, context, preservesLastKnownGood,
-                        diagnosticCode: "import.read")
+            return make(.unknown, context, preservesLastKnownGood,
+                        diagnosticCode: "import.read", message: LocalProfileStorageFailure.message(for: error))
         case .subscription, .activation:
              
              

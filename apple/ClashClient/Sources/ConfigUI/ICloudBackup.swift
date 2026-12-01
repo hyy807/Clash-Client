@@ -92,7 +92,8 @@ struct ICloudBackupStore {
      
      
     static func defaultContainer() -> ICloudBackupStore? {
-        guard let root = FileManager.default.url(forUbiquityContainerIdentifier: nil) else {
+        guard Bundle.main.object(forInfoDictionaryKey: "ClashICloudEnabled") as? Bool != false,
+              let root = FileManager.default.url(forUbiquityContainerIdentifier: nil) else {
             return nil
         }
         return ICloudBackupStore(documentsDir: root.appendingPathComponent("Documents"))

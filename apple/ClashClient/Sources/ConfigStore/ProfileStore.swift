@@ -1,5 +1,24 @@
 import Foundation
 
+enum LocalProfileStorageFailure: Error {
+    case sharedContainerUnavailable
+
+    static func message(for error: Error) -> String {
+        if error is LocalProfileStorageFailure {
+            return NSLocalizedString("The shared App Group is unavailable. Re-sign the app and its extensions with the same registered App Group. iCloud is not required.", comment: "")
+        }
+        if let storeError = error as? ProfileStore.StoreError {
+            return storeError.localizedDescription
+        }
+        let nsError = error as NSError
+        if nsError.domain == NSCocoaErrorDomain,
+           [NSFileReadNoPermissionError, NSFileWriteNoPermissionError].contains(nsError.code) {
+            return NSLocalizedString("Clash cannot access its local configuration files. Check the App Group in the app and extension signatures.", comment: "")
+        }
+        return NSLocalizedString("A local configuration file could not be read or saved.", comment: "")
+    }
+}
+
  
 final class ProfileStore {
     private static let writeOptions: Data.WritingOptions =

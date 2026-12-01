@@ -2176,6 +2176,10 @@ final class ProfilesViewModel: ObservableObject {
         derivedModeGeneration &+= 1
         observeStoreReplacement()
         guard let profileStore else {
+#if os(iOS)
+            recordFailure(LocalProfileStorageFailure.sharedContainerUnavailable, context: .localImport,
+                          operation: nil, preservesLastKnownGood: true)
+#endif
             hasLoadedProfiles = true
             return
         }

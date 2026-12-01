@@ -67,7 +67,9 @@ enum ClashAppIdentifiers {
         let groups = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision")
             .flatMap { try? Data(contentsOf: $0) }
             .flatMap(ClashProvisionedAppGroups.read)
-        return ClashProvisionedAppGroups.select(hint: hint, provisioned: groups) ?? ""
+        return ClashProvisionedAppGroups.select(hint: hint, provisioned: groups) {
+            FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil
+        } ?? ""
     }()
 #endif
 
@@ -120,16 +122,17 @@ enum ClashProvisionedAppGroups {
         return entitlements["com.apple.security.application-groups"] as? [String] ?? []
     }
 
-    static func select(hint: String?, provisioned: [String]?) -> String? {
+    static func select(hint: String?, provisioned: [String]?, canOpen: (String) -> Bool = { _ in true }) -> String? {
         func isGroup(_ value: String) -> Bool {
             value.range(of: #"^group\.[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*$"#, options: .regularExpression) != nil
         }
         let hint = hint.flatMap { isGroup($0) ? $0 : nil }
-        guard let provisioned else { return hint }
+        guard let provisioned else { return hint.flatMap { canOpen($0) ? $0 : nil } }
         let groups = Set(provisioned.filter(isGroup))
-        if let hint, groups.contains(hint) { return hint }
-        // A profile with several unrelated groups is ambiguous. Never silently
-        // pick a different group in each extension or read another app's data.
-        return groups.count == 1 ? groups.first : nil
+        if let hint, groups.contains(hint), canOpen(hint) { return hint }
+        // A profile can list groups the re-signed executable cannot open.
+        // Do not guess when more than one accessible group remains.
+        let accessible = groups.filter(canOpen)
+        return accessible.count == 1 ? accessible.first : nil
     }
 }

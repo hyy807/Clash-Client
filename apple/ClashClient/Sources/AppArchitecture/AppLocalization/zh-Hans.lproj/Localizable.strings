@@ -3715,6 +3715,9 @@
 "The resource exceeded Clash’s safety limit and was not saved." = "该资源超出 Clash 的安全上限，未保存。";
 "The resource was validated and saved atomically." = "资源已校验并原子保存。";
 "The response was not a usable configuration resource." = "响应不是可用的配置资源。";
+"The shared App Group is unavailable. Re-sign the app and its extensions with the same registered App Group. iCloud is not required." = "无法访问共享 App Group。请让主 App 和各扩展使用同一个已注册的 App Group 重签。不需要 iCloud。";
+"Clash cannot access its local configuration files. Check the App Group in the app and extension signatures." = "Clash 无权访问本地配置文件。请检查主 App 和扩展签名中的 App Group。";
+"A local configuration file could not be read or saved." = "无法读取或保存本地配置文件。";
 "The rewrites, scripts and some rules of “%@” weren't loaded: the modules that are on need more memory together than is available. Turn a few others off and it will load." = "“%@”的重写、脚本和部分规则没有加载：开着的模块加起来超出了可用内存。关掉几个别的模块，它就能加载。";
 "The rewrites, scripts and some rules of “%@” weren't loaded: this module alone needs more memory than is available." = "“%@”的重写、脚本和部分规则没有加载：这个模块太大，单它一个就超出了可用内存。";
 "The rule is empty." = "规则为空。";
