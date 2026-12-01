@@ -4330,7 +4330,7 @@ final class NodesModel: ObservableObject {
         guard let command else { return }
         if !command.isConnected {
             command.reconnectAfterRuntimeChange()
-            for _ in 0..<50 where !command.isConnected && !Task.isCancelled {
+            for _ in 0..<100 where !command.isConnected && !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 200_000_000)
             }
         }

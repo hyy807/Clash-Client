@@ -27,6 +27,8 @@ class LatencyPipelineContract(unittest.TestCase):
         nodes = (APP / 'NodesModel.swift').read_text()
         self.assertIn('command.reconnectAfterRuntimeChange()', nodes)
         self.assertIn('publishLatencyControlUnavailable', nodes)
+        self.assertIn('using the shared core socket', command)
+        self.assertIn('coreVersion: "socket"', command)
 
     def test_cancellation_flushes_pending_results_before_advancing_run_id(self):
         source = (APP / 'NodesModel.swift').read_text()

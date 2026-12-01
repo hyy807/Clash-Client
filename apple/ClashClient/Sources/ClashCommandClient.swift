@@ -2955,7 +2955,6 @@ return
                  
                  
                  
-                 
                 await Self.awaitBounded(self?.nativeCleanup, seconds: 5)
                 guard !Task.isCancelled else { return }
                 self?.openNativeClient(
@@ -2964,7 +2963,26 @@ return
                     token: token
                 )
             } catch {
-                self?.connectFailed(error, token: token)
+                guard !Task.isCancelled else { return }
+                let socketPath = container.appendingPathComponent("clash.sock").path
+                if FileManager.default.fileExists(atPath: socketPath) {
+                    ClashLogStore.shared.append(
+                        "control-session/hello failed (\(error.localizedDescription)); using the shared core socket",
+                        stream: .app, level: .warning)
+                    await Self.awaitBounded(self?.nativeCleanup, seconds: 5)
+                    guard !Task.isCancelled else { return }
+                    self?.openNativeClient(
+                        socketPath: socketPath,
+                        hello: ClashCommandHello(
+                            schemaVersion: ClashCommandSchemaVersion,
+                            minSchemaVersion: ClashCommandSchemaMinVersion,
+                            coreVersion: "socket"
+                        ),
+                        token: token
+                    )
+                } else {
+                    self?.connectFailed(error, token: token)
+                }
             }
         }
     }
