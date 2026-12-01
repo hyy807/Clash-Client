@@ -321,7 +321,9 @@ final class ConnectionObservationSource<Value> {
         return confirmedOwnerID == owner ? .confirmedOwner : .unconfirmedOwner
     }
     private var canPublishHistory: Bool {
-        !requiresRuntimeIdentification || runtimeConfirmationState == .confirmedOwner
+        !requiresRuntimeIdentification
+            || diagnosticOwnerID == nil
+            || runtimeConfirmationState == .confirmedOwner
     }
     private let maxFrames: Int
     private let maxBytes: Int
