@@ -2,6 +2,8 @@ import CryptoKit
 import Foundation
 #if os(macOS)
 import Security
+#else
+import CloudKit
 #endif
 import ClashClientKit
 
@@ -60,6 +62,7 @@ final class ICloudAutoBackup: ObservableObject {
     }
 
     @Published private(set) var isEnabled: Bool
+    @Published private(set) var isAvailable: Bool
     @Published private(set) var lastExportedAt: Date?
     @Published private(set) var outcome: Outcome?
     @Published private(set) var isExporting = false
@@ -68,6 +71,7 @@ final class ICloudAutoBackup: ObservableObject {
     @Published private(set) var leftOutProfiles: [String] = []
     private(set) var isForeground = true
     private(set) var hasPendingChange = false
+    private var resolvedAvailability = false
 
     private let defaults: UserDefaults
     private let deps: Dependencies
@@ -77,7 +81,9 @@ final class ICloudAutoBackup: ObservableObject {
     init(defaults: UserDefaults, dependencies: Dependencies) {
         self.defaults = defaults
         self.deps = dependencies
-        isEnabled = defaults.bool(forKey: Self.keepUpToDateKey)
+        isAvailable = Self.processHasICloudEntitlement
+        isEnabled = isAvailable && defaults.bool(forKey: Self.keepUpToDateKey)
+        if !isAvailable { defaults.set(false, forKey: Self.keepUpToDateKey) }
         lastExportedAt = defaults.object(forKey: Self.lastExportedAtKey) as? Date
     }
 
@@ -140,9 +146,44 @@ final class ICloudAutoBackup: ObservableObject {
             && strings("com.apple.developer.icloud-container-identifiers")
                 .contains(ClashAppIdentifiers.iCloudContainer)
         #else
-        return Bundle.main.object(forInfoDictionaryKey: "ClashICloudEnabled") as? Bool ?? true
+        guard Bundle.main.object(forInfoDictionaryKey: "ClashICloudEnabled") as? Bool != false else {
+            return false
+        }
+        // A regular re-signed build always carries a provisioning profile. When
+        // that profile does not authorize this CloudKit container, the feature
+        // is switched off before any iCloud API runs. Fake-signed installs such
+        // as TrollStore have no profile, so they are probed at runtime instead.
+        return profileEntitlements.map { entitlements in
+            let services = entitlements["com.apple.developer.icloud-services"] as? [String] ?? []
+            let containers = entitlements["com.apple.developer.icloud-container-identifiers"] as? [String] ?? []
+            return services.contains("CloudKit") && containers.contains(ClashAppIdentifiers.iCloudContainer)
+        } ?? true
         #endif
     }
+
+    #if os(iOS)
+    private static var profileEntitlements: [String: Any]? {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let envelope = try? Data(contentsOf: url),
+              let start = envelope.range(of: Data("<?xml".utf8)),
+              let end = envelope.range(of: Data("</plist>".utf8), in: start.upperBound..<envelope.endIndex),
+              let profile = (try? PropertyListSerialization.propertyList(
+                  from: envelope[start.lowerBound..<end.upperBound], options: [], format: nil
+              )) as? [String: Any] else { return nil }
+        return profile["Entitlements"] as? [String: Any]
+    }
+
+    static func probeAvailability() async -> Bool {
+        guard processHasICloudEntitlement,
+              FileManager.default.ubiquityIdentityToken != nil else { return false }
+        do {
+            return try await CKContainer(identifier: ClashAppIdentifiers.iCloudContainer)
+                .accountStatus() == .available
+        } catch {
+            return false
+        }
+    }
+    #endif
 
      
      
@@ -159,6 +200,17 @@ final class ICloudAutoBackup: ObservableObject {
      
      
     func start() {
+        #if os(iOS)
+        if !resolvedAvailability {
+            resolvedAvailability = true
+            Task { [weak self] in
+                let available = await Self.probeAvailability()
+                guard let self else { return }
+                self.isAvailable = available
+                if !available { self.switchOff() }
+            }
+        }
+        #endif
         guard observers.isEmpty else { return }
         let center = NotificationCenter.default
         for name in Self.dirtySignals {

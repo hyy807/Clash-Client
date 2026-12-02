@@ -83,7 +83,7 @@ struct BackupRestoreView: View {
              
              
              
-            if dataScope == .ordinary {
+            if dataScope == .ordinary, autoBackup.isAvailable {
             Section {
                 Toggle(
                     "Sync Profiles to Apple TV",
@@ -107,6 +107,7 @@ struct BackupRestoreView: View {
             }
             }
 
+            if autoBackup.isAvailable {
             Section {
                 if let icloud {
                     Button { backUpToICloud(store: icloud) } label: {
@@ -143,6 +144,7 @@ struct BackupRestoreView: View {
                 }
             } header: {
                 Text("iCloud")
+            }
             }
 
             Section {
@@ -450,6 +452,12 @@ struct BackupRestoreView: View {
     }
 
     private func resolveICloud() {
+        guard autoBackup.isAvailable else {
+            icloud = nil
+            icloudEntries = []
+            icloudChecked = true
+            return
+        }
         Task {
             let store: ICloudBackupStore?
             if BackupSandbox.usesFixtureICloud(

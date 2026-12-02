@@ -47,7 +47,7 @@ jobs:
       - name: Build the pinned iPhone arm64 core
         run: .build/python-env/bin/python -u scripts/bootstrap.py --ios-device-only
       - name: Generate the Xcode project
-        run: .build/python-env/bin/python -u scripts/configure.py --unsigned-ios --without-ios-icloud --skip-macos-cli
+        run: .build/python-env/bin/python -u scripts/configure.py --unsigned-ios --skip-macos-cli
       - name: Build for iPhone and package unsigned IPA
         run: |
           set -o pipefail
