@@ -8,7 +8,7 @@ SOURCE = ROOT / 'apple/ClashClient/Sources/ConnectionObservationSource.swift'
 class ConnectionObservationContract(unittest.TestCase):
     def test_build_keeps_the_installed_bundle_identifier(self):
         project = (ROOT / 'apple/ClashClient/project.yml').read_text()
-        self.assertIn('CLASH_BUNDLE_BASE: io.github.hyy807.clash', project)
+        self.assertIn('CLASH_BUNDLE_BASE: org.mogai.clash', project)
 
     def test_control_session_uses_the_core_socket_when_hello_fails(self):
         command = (ROOT / 'apple/ClashClient/Sources/ClashCommandClient.swift').read_text()
