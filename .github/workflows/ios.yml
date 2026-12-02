@@ -15,12 +15,32 @@ permissions:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Cache the pinned core and Go build state
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/dependencies
+            .build/bin
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: core-xcode26-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Dependencies.lock.json') }}-ios-device-v1
+          restore-keys: |
+            core-xcode26-${{ runner.os }}-${{ runner.arch }}-
+      - name: Cache Swift package checkouts and module cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/ios/SourcePackages
+            .build/ios/ModuleCache.noindex
+          key: spm-xcode26-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/Package.resolved', 'apple/ClashClient/project.yml') }}
+          restore-keys: |
+            spm-xcode26-${{ runner.os }}-${{ runner.arch }}-
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version: '1.26.11'
@@ -54,7 +74,9 @@ jobs:
           xcodebuild -project apple/ClashClient/ClashClient.xcodeproj \
             -scheme ClashiOS -configuration Release -destination 'generic/platform=iOS' \
             -derivedDataPath "$PWD/.build/ios" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO build
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+            DEBUG_INFORMATION_FORMAT=dwarf SWIFT_DEBUG_INFORMATION_FORMAT=dwarf \
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO build
           mkdir -p .build/ipa/Payload
           ditto .build/ios/Build/Products/Release-iphoneos/Clash.app .build/ipa/Payload/Clash.app
           .build/python-env/bin/python scripts/verify_ios_payload.py .build/ipa/Payload/Clash.app
