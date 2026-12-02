@@ -76,7 +76,7 @@ jobs:
             -derivedDataPath "$PWD/.build/ios" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO \
             DEBUG_INFORMATION_FORMAT=dwarf SWIFT_DEBUG_INFORMATION_FORMAT=dwarf \
-            GCC_GENERATE_DEBUGGING_SYMBOLS=NO SWIFT_ENABLE_EXPLICIT_MODULES=NO build
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO build
           mkdir -p .build/ipa/Payload
           ditto .build/ios/Build/Products/Release-iphoneos/Clash.app .build/ipa/Payload/Clash.app
           .build/python-env/bin/python scripts/verify_ios_payload.py .build/ipa/Payload/Clash.app

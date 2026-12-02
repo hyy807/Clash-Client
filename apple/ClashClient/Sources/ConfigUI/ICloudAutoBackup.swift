@@ -79,9 +79,10 @@ final class ICloudAutoBackup: ObservableObject {
     init(defaults: UserDefaults, dependencies: Dependencies) {
         self.defaults = defaults
         self.deps = dependencies
-        isAvailable = Self.processHasICloudEntitlement
-        isEnabled = isAvailable && defaults.bool(forKey: Self.keepUpToDateKey)
-        if !isAvailable { defaults.set(false, forKey: Self.keepUpToDateKey) }
+        let available = Self.processHasICloudEntitlement
+        isAvailable = available
+        isEnabled = available && defaults.bool(forKey: Self.keepUpToDateKey)
+        if !available { defaults.set(false, forKey: Self.keepUpToDateKey) }
         lastExportedAt = defaults.object(forKey: Self.lastExportedAtKey) as? Date
     }
 
