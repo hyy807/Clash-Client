@@ -95,7 +95,7 @@ enum ClashAppIdentifiers {
 
 
      
-    static let iCloudContainer = "iCloud.org.example.clash"
+    static let iCloudContainer = "iCloud.org.mogai.clash"
 
      
     static var backgroundRefreshTask: String {

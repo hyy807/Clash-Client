@@ -9,6 +9,9 @@ class ICloudAvailabilityContract(unittest.TestCase):
         project = (ROOT / 'apple/ClashClient/project.yml').read_text()
         self.assertIn('com.apple.developer.icloud-services', project)
         self.assertIn('com.apple.developer.icloud-container-identifiers', project)
+        self.assertIn('iCloud.org.mogai.clash', project)
+        identifiers = (ROOT / 'apple/ClashClient/Shared/ClashAppIdentifiers.swift').read_text()
+        self.assertIn('iCloudContainer = "iCloud.org.mogai.clash"', identifiers)
         workflow = (ROOT / '.github/workflows/ios.yml').read_text()
         self.assertNotIn('--without-ios-icloud', workflow)
 
