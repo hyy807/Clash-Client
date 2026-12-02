@@ -156,7 +156,7 @@ final class ICloudAutoBackup: ObservableObject {
             let services = entitlements["com.apple.developer.icloud-services"] as? [String] ?? []
             let containers = entitlements["com.apple.developer.icloud-container-identifiers"] as? [String] ?? []
             return services.contains("CloudKit") && containers.contains(ClashAppIdentifiers.iCloudContainer)
-        } ?? true
+        } ?? false
         #endif
     }
 
