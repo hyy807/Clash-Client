@@ -14,6 +14,14 @@ public final class CloudKitBackupRecordSink: BackupRecordSink, @unchecked Sendab
         container = CKContainer(identifier: containerIdentifier)
     }
 
+    public static func accountIsAvailable(containerIdentifier: String) async -> Bool {
+        do {
+            return try await CKContainer(identifier: containerIdentifier).accountStatus() == .available
+        } catch {
+            return false
+        }
+    }
+
     public func upsert(_ payload: BackupRecordPayload) async throws {
         try await requireAccount()
         if let diagnostics {

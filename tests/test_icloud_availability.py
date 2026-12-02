@@ -20,7 +20,9 @@ class ICloudAvailabilityContract(unittest.TestCase):
         self.assertIn('profileEntitlements', source)
         self.assertIn('com.apple.developer.icloud-container-identifiers', source)
         self.assertIn('ubiquityIdentityToken', source)
-        self.assertIn('accountStatus()', source)
+        self.assertIn('CloudKitBackupRecordSink.accountIsAvailable', source)
+        sink = (ROOT / 'apple/ClashClientKit/Sources/ClashClientKit/CloudKitBackupRecordSink.swift').read_text()
+        self.assertIn('accountStatus()', sink)
         self.assertIn('if !available { self.switchOff() }', source)
 
     def test_backup_ui_hides_icloud_when_the_signature_lacks_it(self):

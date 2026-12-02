@@ -2,8 +2,6 @@ import CryptoKit
 import Foundation
 #if os(macOS)
 import Security
-#else
-import CloudKit
 #endif
 import ClashClientKit
 
@@ -176,12 +174,9 @@ final class ICloudAutoBackup: ObservableObject {
     static func probeAvailability() async -> Bool {
         guard processHasICloudEntitlement,
               FileManager.default.ubiquityIdentityToken != nil else { return false }
-        do {
-            return try await CKContainer(identifier: ClashAppIdentifiers.iCloudContainer)
-                .accountStatus() == .available
-        } catch {
-            return false
-        }
+        return await CloudKitBackupRecordSink.accountIsAvailable(
+            containerIdentifier: ClashAppIdentifiers.iCloudContainer
+        )
     }
     #endif
 
