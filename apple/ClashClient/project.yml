@@ -1,6 +1,6 @@
 name: ClashClient
 options:
-  bundleIdPrefix: org.example.clash
+  bundleIdPrefix: io.github.hyy807.clash
   createIntermediateGroups: false
   deploymentTarget:
     iOS: '15.0'
@@ -8,7 +8,7 @@ options:
     tvOS: '17.0'
 settings:
   base:
-    CLASH_BUNDLE_BASE: org.example.clash
+    CLASH_BUNDLE_BASE: io.github.hyy807.clash
     CLASH_APP_GROUP: group.$(CLASH_BUNDLE_BASE)
     CLASH_ICLOUD_CONTAINER: iCloud.$(CLASH_BUNDLE_BASE)
     CLASH_DEVELOPMENT_TEAM: ''
@@ -137,7 +137,7 @@ targets:
         - fetch
         - processing
         NSUbiquitousContainers:
-          iCloud.org.example.clash:
+          iCloud.io.github.hyy807.clash:
             NSUbiquitousContainerIsDocumentScopePublic: true
             NSUbiquitousContainerName: Clash
             NSUbiquitousContainerSupportedFolderLevels: Any
