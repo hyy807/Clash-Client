@@ -56,6 +56,13 @@ def main():
     kernel=checkout('kernel',lock['kernel']);adapter=checkout('adapter',lock['adapter'])
     sdk=kernel/'Clash.xcframework';receipt=kernel.parent/'sdk-inventory.json'
     reuse=sdk.exists() and receipt.exists() and json.loads(receipt.read_text())==inventory(sdk)
+    if reuse:
+        try:
+            verify_sdk(sdk,lock['kernel']['revision'],args.ios_device_only)
+        except RuntimeError:
+            shutil.rmtree(sdk)
+            receipt.unlink()
+            reuse=False
     if not reuse:
         if sdk.exists(): raise RuntimeError('Unverified SDK exists; move it aside before rebuilding')
         bins=ROOT/'.build/bin';bins.mkdir(parents=True,exist_ok=True)

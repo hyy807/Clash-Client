@@ -29,9 +29,7 @@ jobs:
             .build/bin
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: core-xcode26-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Dependencies.lock.json') }}-ios-device-v1
-          restore-keys: |
-            core-xcode26-${{ runner.os }}-${{ runner.arch }}-
+          key: core-xcode26-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Dependencies.lock.json') }}-ios-device-v2
       - name: Cache Swift package checkouts and module cache
         uses: actions/cache@v4
         with:
