@@ -66,10 +66,10 @@ jobs:
           .build/python-env/bin/python tests/check_local_profile_storage.py xcrun --sdk macosx swiftc
       - name: Build the pinned iPhone arm64 core
         run: .build/python-env/bin/python -u scripts/bootstrap.py --ios-device-only
-      - name: Verify x365 framing in the pinned core
+      - name: Verify private protocol framing in the pinned core
         run: |
           cd .build/dependencies/kernel
-          GOTOOLCHAIN=go1.26.11 go test ./transport/vless ./common/convert -run X365 -count=1
+          GOTOOLCHAIN=go1.26.11 go test ./transport/vless ./common/convert ./transport/onesocks ./transport/xstream ./transport/lightxtreme ./adapter/outbound -run 'X365|OneSocks|XStream|LightXtreme|FastUP' -count=1
       - name: Generate the Xcode project
         run: .build/python-env/bin/python -u scripts/configure.py --unsigned-ios --skip-macos-cli
       - name: Build for iPhone and package unsigned IPA
