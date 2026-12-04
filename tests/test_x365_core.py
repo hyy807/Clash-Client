@@ -10,7 +10,7 @@ class X365CorePinTest(unittest.TestCase):
         lock = json.loads((ROOT / 'Dependencies.lock.json').read_text())
         kernel = lock['kernel']
         self.assertEqual(kernel['repository'], 'https://github.com/hyy807/Clash.git')
-        self.assertEqual(kernel['revision'], '2d37bcf0a4b831bb7bf84be2ac498a37f5f0fefe')
+        self.assertEqual(kernel['revision'], '2b2df9c8a30569672cb125b855c3eab75ef39d6b')
 
     def test_ci_runs_the_core_protocol_tests(self):
         workflow = (ROOT / '.github/workflows/ios.yml').read_text()
