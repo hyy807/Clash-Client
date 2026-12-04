@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kernel": {
     "repository": "https://github.com/hyy807/Clash.git",
-    "revision": "2d37bcf0a4b831bb7bf84be2ac498a37f5f0fefe"
+    "revision": "2b2df9c8a30569672cb125b855c3eab75ef39d6b"
   },
   "adapter": {
     "repository": "https://github.com/ProjectClash/Clash-Adapter.git",
